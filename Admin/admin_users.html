@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    body { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 250px;
+      background-color: #0d1b2a;
+      color: white;
+      flex-shrink: 0;
+    }
+    .sidebar a {
+      color: white;
+      display: block;
+      padding: 12px 20px;
+      text-decoration: none;
+    }
+    .sidebar a:hover {
+      background-color: #1b263b;
+    }
+    .main-content {
+      flex-grow: 1;
+      padding: 20px;
+      background: #f9f9f9;
+    }
+    .topbar {
+      background-color: #ffffff;
+      padding: 10px 20px;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h4 class="text-center py-3">Admin</h4>
+    <a href="admin_dashboard.html">🏠 Dashboard</a>
+    <a href="admin_users.html" class="bg-primary text-white">👥 View Users</a>
+    <a href="admin_template.html">📄 Edit Templates</a>
+    <a href="admin_setting.html">⚙️ Platform Settings</a>
+    <a href="../Researcher/logout.html">🚪 Logout</a>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h5>Manage Users</h5>
+      <span>👤 Admin</span>
+    </div>
+
+    <div class="container mt-4">
+      <table class="table table-bordered" id="userTable">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Action Modal -->
+  <div class="modal fade" id="userActionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="userActionTitle">Confirm Action</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to <strong id="actionName"></strong> user <strong id="userTarget"></strong>?
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmUserAction()">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const actionModal = new bootstrap.Modal(document.getElementById('userActionModal'));
+    let users = [
+      { name: 'Salma Abdi Naim', email: 'salma@research.com', status: 'Active' },
+      { name: 'Thuhaifam Moh’d', email: 'thuhaifa@research.com', status: 'Suspended' }
+    ];
+    let actionIndex = null;
+    let currentAction = '';
+
+    function renderUsers() {
+      const tbody = document.querySelector('#userTable tbody');
+      tbody.innerHTML = '';
+      users.forEach((user, i) => {
+        const statusBadge = user.status === 'Active'
+          ? '<span class="badge bg-success">Active</span>'
+          : '<span class="badge bg-secondary">Suspended</span>';
+        const row = `<tr>
+          <td>${i + 1}</td>
+          <td>${user.name}</td>
+          <td>${user.email}</td>
+          <td>${statusBadge}</td>
+          <td>
+            ${user.status === 'Active'
+              ? `<button class="btn btn-warning btn-sm" onclick="showModal('Suspend', ${i})">Suspend</button>`
+              : `<button class="btn btn-success btn-sm" onclick="showModal('Activate', ${i})">Activate</button>`}
+            <button class="btn btn-danger btn-sm" onclick="showModal('Delete', ${i})">Delete</button>
+          </td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    function showModal(action, index) {
+      currentAction = action;
+      actionIndex = index;
+      document.getElementById('actionName').textContent = action;
+      document.getElementById('userTarget').textContent = users[index].name;
+      actionModal.show();
+    }
+
+    function confirmUserAction() {
+      if (actionIndex !== null) {
+        if (currentAction === 'Delete') {
+          users.splice(actionIndex, 1);
+        } else if (currentAction === 'Suspend') {
+          users[actionIndex].status = 'Suspended';
+        } else if (currentAction === 'Activate') {
+          users[actionIndex].status = 'Active';
+        }
+        renderUsers();
+        actionModal.hide();
+      }
+    }
+
+    renderUsers();
+  </script>
+</body>
+</html>
